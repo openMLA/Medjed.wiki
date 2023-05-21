@@ -1,3 +1,7 @@
+# The Medjed Optical design 🔬
+
+![](media/optical_diagram.png)
+
 ## Detectors
 
 The MEDJED system requires one camera imaging in the far red (~630nm) for autofocus. Another, identical (except for colour filter) unit can be fitted to do a colour map of the sample (separate from lithography mode). The current choice of camera is the [MER2-630](https://www.get-cameras.com/USB3.0-Camera-6.3MP-Color-Sony-IMX178-MER2-630-60U3C). These cameras feature a [SONY IMX178](https://s1-dl.theimagingsource.com/api/2.5/packages/publication/sensor-sony/imx178lqj/4d4192f0-bd23-5ca3-998f-044fa0ee88d8/imx178lqj_1.0.en_US.pdf) sensor, which has the following key specs
