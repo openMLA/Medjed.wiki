@@ -30,3 +30,12 @@ Finally, the `TMC424` requires (datasheet table 3) that the edge separation is *
 
 Altogether that yields the  `RLC2IC` [with specific configuration 🔗](https://www.rls.si/eng/rlc2ic-miniature-linear-and-rotary-pcb-level-incremental-magnetic-encoder?partNumbers=RLC2ICA13BB13A00).
 
+The Encoders come with a Molex `52745-1197` connector, which mates with a 11-'circuit'  `Premo-Flex FFC Cable 15020`, which can be found at most suppliers. They are fairly pricey but I think it's worth it. It is a simple connector with cross section 6.1x0.43mm. 
+
+We need to order 3 different cables for the Medjed system.
+
+**X-axis**: travel range is a little less due to geometrical constraints of Z-axis, so  there is only ~155mm of travel on that axis. So our FPC needs to be at least 155/2 = 77mm. We need a bit more to account for the Z-distance of connector to the encoder and general flexibility limitations. A 102cm of 76cm cable might suffice.
+
+**Y-axis**: This is the most complicated as it needs to account for both the X-axis movement and that of the Y axis. We essentially create a nearly identical fitting to the X-axis (requiring ~77mm of FPC), do a 90 deg cable direction change and then run another ~100mm of FPC for the Y-axis part. So this axis would need around 180mm FPC.  Maybe closer to 200mm with the turn.
+
+**Z-axis**: This axis is not as complicated as the Y-axis, but it is a long connection. We need to run the full travel range of the axis (168mm), base of the linear axis (another 75mm or so) and then towards the PCB (another ~75-100mm). So we are looking at about 318. Largest I can find is 302cm so that will have to do.
