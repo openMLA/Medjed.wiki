@@ -1,18 +1,6 @@
 # The Medjed Optical design 🔬
 
-![](media/optical_diagram.png)
-
-## Detectors
-
-The MEDJED system requires one camera imaging in the far red (~630nm) for autofocus. Another, identical (except for colour filter) unit can be fitted to do a colour map of the sample (separate from lithography mode). The current choice of camera is the [MER2-630](https://www.get-cameras.com/USB3.0-Camera-6.3MP-Color-Sony-IMX178-MER2-630-60U3C). These cameras feature a [SONY IMX178](https://s1-dl.theimagingsource.com/api/2.5/packages/publication/sensor-sony/imx178lqj/4d4192f0-bd23-5ca3-998f-044fa0ee88d8/imx178lqj_1.0.en_US.pdf) sensor, which has the following key specs
-
-* 2.4um pixel size
-* 3096 x 2080 pixels (6.4 Mpix)
-* Sensing area: 7.43mm x 4.99mm (diagonal 8.92mm)
-
-We want to ensure that our projected image fits within the imaging circle ('field number') of the objective (otherwise we would get vignette or corners cut off). Lets assume a 2mm field number (fn) for our objective. Better to be a bit conservative as the performance will be worse the further the rays stray from optical axis.
-
-We would then need a focal length ratio (i.e. magnification) for the `F_tube/F_obj = D_sensor/D_fn = 8.9/2 = 4.45`. With a typical focal length of 16mm for an objective, the focal length of the tube lens would be around 70mm.
+![](media/optical_diagram.svg)
 
 ## Objective selection
 
@@ -28,24 +16,52 @@ The projected 'pixel size' of the DMD (5.4um on DLP300s) would be scaled by the 
 
 > Alternatively one could opt for a 2x2 superpixel strategy at ~2.5x2.5um pixel size and get 640x320 effective pixels per exposure field. But with increased resolution comes increased r̶e̶s̶p̶o̶n̶s̶i̶b̶i̶l̶i̶t̶y̶  requirements on the defocus accuracy. 
 
-### Tube lens for cameras
+### Tube lens for autofocus and alignment camera
 
-We want to Nyquist sample the objective with our detector. It has NA of 0.25, so a resolving power of the objective is ~0.61*400(nm)/0.25 ~ 1000nm. So we need to ensure the 'projected' pixel size of our sensor is 1000/2 = 500nm or smaller. The Sony IMX178 has a pixel size of 2.4um so we would need a demagnification of 2.4/0.5 = 4.8 =~ 5.
+The camera working with red light (~630nm) serves both as autofocus system and as a marker alignment camera. Both functions are essential for proper operation of the system.
 
-The demagnification is equal to the ratio of focal lengths (since we have an infinity setup). So we would need a focal length of about ~18*5 = 90mm. 
+To avoid rolling shutter issues and make fast processing possible, the current sensor of choice is the `Sony IMX296`, as found in the Raspberry Pi Global Shutter camera. It only has a resolution of 1456x1088 pixels, but that is plenty for live video and marker alignment. Its main utility relies on being a global shutter type, which means that for contrast based autofocus or more importantly laser-based autofocus there is no rolling shutter artifacts that could result in misinterpretation of an image.
 
-We can only get 100 or 80mm. 80mm is not quite Nyquist sampled, but will be okay for e.g. red wavelengths and in the corners so it is not too bad. Let's go with 80mm as that matches the tube lens for the DMD.
+> Note that while the Raspberry Pi global shutter camera uses the `IMX296` sensor, it uses one with an RGB setup, which is suboptimal. A mono variant of the sensor would result in better signal to noise performance, but unfortunately for us that would require paying about 3 times more with something like the [Venus 161-61U3M](https://www.get-cameras.com/USB3-Boardlevel-Camera-1.6MP-Monochrome-Sony-IMX296-VEN-161-61U3M)
 
-Finally, we need to check if we would get any vignetting (i.e. does the image circle from the lens at that mag cover the entire sensor?) The image circle of the Olympus Plan N is 2.2mm. At f=80/f=18 that 2.2mm circle becomes a ~9.7mm circle at the sensor. The IMX178 has a diagonal of 8.92mm, so we will cover the sensor. Even the 80mm would cover the sensor, but we would be imaging close to the edge of the image circle of the lens, with probably a lot of softness.  
+The sensor itself is pretty small, a bit smaller than the DLP300 series, with a diagonal of 6.3mm. We would like to be able to have the FOV of the sensor to be a bit bigger than the projected UV pattern from the DMD, so we can inspect the quality and patterns (useful for calibration purposes). A 60mm lens should do the trick, giving an image circle on the sample of 6.3/(60/18) =~ 1.89mm. Nicely inside the objective image circle, and still slightly bigger than the projected image circle of the DMD.
 
-If we run the numbers more in line with what we did with the DMD: the 8.92mm sensor diagonal with a 800mm tube lens will use 8.92/(80/18) = 2.0mm image circle. This is good because it means we we will 'see' slightly more than the DMD projection area, meaning we could see the entire projected pattern on camera (assuming we have some kind of fluorescent substrate). This will be useful for performance evaluation and general calibration.
+The `IMX296` has a pixel size of 3.45um, meaning the sampled image size on the sample is 3.45/(60/18) =~ 1.04um. This is not quite Nyquist sampled (see the inspection camera section), but that is not an issue for this camera, as it is not critical to get the maximum information that the objective can sample.
 
-### Tube lens for Mapping Camera
+### Tube lens for inspection camera
 
-We would ideally like to focus the output of our light tunnel in the back focal plane of our objective lens.
+The Medjed system can have a white light inspection module added to the optical system. The switching between lithography mode and inspection mode will be manual (inserting a mirror) and only one mode can be active at the same time (see diagram). The white light would be useful for inspection of samples after processing or in between processing steps. Since the Medjed system already has motorized Z and XY axes, it seems like a sensible option to add on a simple white light microscope.
 
-The back focal plane lies 25-18 = 7mm below the main 90deg mirror. The total path is
+We want to Nyquist sample the objective with our detector, so that we can get all the detail the objective can offer. The Olympus objective has a NA of 0.25, so a resolving power of the objective is ~0.61*400(nm)/0.25 ~ 1000nm. So we need to ensure the 'projected' pixel size of our sensor is 1000/2 = 500nm or smaller. The `Sony IMX477` (found on e.g. raspberry pi HQ camera) has a pixel size of 1.55um so we would need a demagnification of 1.55/0.5 =  =~ 3.
 
-* 7mm (back focal plane distance to main 90deg mirror)
-* 38mm (main 90deg mirror to mapping mirror)
-* 36mm (mapping mirror to mapping beam splitter)
+The demagnification is equal to the ratio of focal lengths (since we have an infinity setup). So we would need a focal length of about ~18*3 = 60mm. 
+
+We also need to check if that chosen magnification gets us in trouble with the (finite) field diameter of the objective lens (~2.2mm). The `IMX477` has a sensor diagonal of 7.86mm, which is very similar to the DLP301s by coincidence. The 'sample image circle' that the sensor will then be 7.86 / (60/18) =~ 2.358. This would be problematic, as we would get serious vignette/edge contrast loss. If we choose a higher magnification, we start oversampling the objective lens and we are essentially wasting pixels of the detector. Between the two options, I think the latter is preferred, as it means we can get 60fps video without vignetting.
+
+So that means we go for the nearest size up that is available at Thorlabs, a 75mm lens. We would get a pixel 'size' of 0.37um, and an image circle of 1.89mm. If 70mm were available, that may be an even better choice.
+
+### Autofocus
+
+It doesn't matter how good your NA is if your projected image is not in focus. The Medjed autofocus system is still a bit in the air. Contrast based approach are risky as plain silicon wafers are basically featureless wastelands (although tiny imperfections in the photoresist layers can give reveal some contrast-y features). Active focussing methods are probably required.
+
+Let's run by some options.
+
+1. Ultrasonic autofocus ➡ resolution is not good enough
+
+1. Capacitive autofocus ➡ resolution good enough, but probably not reliable as device layers would cause (spurious) changes in capacitance. Sensor would also not be in-line with the optics, but off to the side
+2. Pneumatic autofocus ➡ Resolution good enough, needs to be close to substrate ~150um (risk of collision). Does not seem to have any off-the-shelf parts for use in optics context. Requires pressurised air supply, which is not very convenient.
+3. Inductive autofocus ➡ Only effective in good conductors (metals and such)
+
+So that leaves pretty much only *active* optical autofocus methods. Here active is used to describe the fact that additional components and illumination are being brought into the optical design to realise autofocus. In contrast to *passive* autofocus methods like contrast-based autofocus, that could use the existing IR alignment system.
+
+There seem to be 3 options that could be implemented realistically:
+
+1. Laser& pinhole-based methods as used in [this reference publication 🧾](https://pubmed.ncbi.nlm.nih.gov/16499553/)
+2. Laser triangulation/masking approach, as described in Figure 1 and 2 of [this reference publication 🧾](https://www.sciencedirect.com/science/article/pii/S0143816614002553)
+3. Astigmatic approach, similar to autofocus in CD optical pickup units  using a quad photodiode for sensing, as used in [this reference publication 🧾](https://www.sciencedirect.com/science/article/pii/S0030399218301610#f0005)
+
+Option 1 is probably cheapest, but requires introduction of two separate paths into the optical system (the laser diode and sensing diode path (separate from the main cameras)). Option 3 is out by virtue of requiring two extra lens elements on top of what is required for setup 1.  Option 2  seems attractive because it can be combined with the existing IR path and could make use of the same IR camera. 
+
+> **Note**
+>
+> For the implementation of option 2, it would prevent the simultaneous use of the IR imaging system (to align to markers) and autofocus, but this is not a huge problem as switching between modes should be quick enough (switching illumination on and off and changing camera gain)
