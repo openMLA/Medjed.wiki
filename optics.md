@@ -1,6 +1,6 @@
 # The Medjed Optical design 🔬
 
-![](media/optical_diagram.svg)
+![](https://raw.githubusercontent.com/openMLA/medjed-assembly/main/media/optical_diagram.svg)
 
 ## Objective selection
 
