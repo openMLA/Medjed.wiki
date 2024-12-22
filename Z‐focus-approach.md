@@ -15,4 +15,4 @@ We would like to collimate the light emitted from our diode. For that we can use
 
 f = (11mm/2) / tan(30°/2) = 18.0mm
 
-So we might select something like the Thorlabs [ACL2018U-A] (f=18, ⌀=20) as the collimating element; mounting it 18mm from the diode. Note that the 11m diameter is only for the perpendicular axis.
+So we might select something like the Thorlabs [ACL2018U-A](https://www.thorlabs.de/thorproduct.cfm?partnumber=ACL2018U-A) (f=18, ⌀=20) as the collimating element; mounting it 18mm from the diode. Note that the 11m diameter is only for the perpendicular axis.
