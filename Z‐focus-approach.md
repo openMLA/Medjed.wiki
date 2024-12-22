@@ -5,7 +5,7 @@ The best optical system in the world is not going to do well if the sample is no
 For now, the Medjed system is planned to use a knife-edge (or offset-beam) approach to manage autofocus. For this we use a standard diode laser. The diode laser used (a [Thorlabs L637P5](https://www.thorlabs.com/thorproduct.cfm?partnumber=L637P5)) is a 5mW 637nm laser. 637 nm as to not expose the resist, and 5mW to be just on the Class 3B laser threshold - rendering it quite safe provided you dont position your eyeball in the focal plane of the objective. 
 
 > [!CAUTION]
-> Please evaluate any claims w.r.t. safety yourself. Laser diodes when focussed can still be dangerous. Run the numbers yourself, ask your laser safety officer, or wear appropriate safety goggles.
+> Please evaluate any claims w.r.t. safety yourself. Run the numbers yourself, ask your laser safety officer, or wear appropriate safety goggles.
 
 The laser diode is a standard planar semiconductor design, so we get a strongly elliptical beam profile (8° vs 34° for parallel and perpendicular axis). 
 
